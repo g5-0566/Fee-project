@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, BellRing, BriefcaseBusiness, Building2, CalendarCheck, CheckCircle2, Clock3, HelpCircle, LineChart, MapPin, Navigation, ShieldCheck, Smartphone, Ticket, UsersRound } from 'lucide-react';
 import PublicNav from '../components/PublicNav.jsx';
 import Logo from '../components/Logo.jsx';
+import HeroStack from '../components/hero/HeroStack.jsx';
+import '../landing.css';
 
 const businessTypes = ['Clinics', 'Hospitals', 'Restaurants', 'Banks', 'Salons', 'Government Offices', 'Service Centers'];
 const faqs = [
@@ -32,39 +34,31 @@ export default function LandingPage() {
     <>
       <PublicNav />
       <main>
-        <section className="hero-section">
+        <section className="landing-hero">
           <div className="hero-copy">
             <span className="eyebrow">Digital queue management for busy businesses</span>
-            <h1>QueLess</h1>
-            <p className="hero-tagline">Don't wait in the queue. Join it from anywhere.</p>
+            <h1>Don't wait in the queue. <em>Join it from anywhere.</em></h1>
             <p className="hero-text">
-              Let customers book appointments, join live queues, track token movement and arrive when their turn is close.
+              QueLess lets customers book appointments, join live queues, track token movement and arrive when their turn is close.
             </p>
             <div className="hero-actions">
               <Link className="button" to="/signup">Get started <ArrowRight size={18} /></Link>
               <Link className="button secondary" to="/staff/login">Staff login</Link>
             </div>
           </div>
-          <div className="hero-panel" aria-label="Live queue preview">
-            <div className="panel-top">
-              <span>ABC Clinic</span>
-              <strong>Live Queue</strong>
-            </div>
-            <div className="token-grid">
-              <div><span>Your Token</span><strong>#47</strong></div>
-              <div><span>Now Serving</span><strong>#39</strong></div>
-              <div><span>People Ahead</span><strong>7</strong></div>
-              <div><span>Estimated Wait</span><strong>35-45 min</strong></div>
-            </div>
-            <div className="progress-track"><span style={{ width: '62%' }} /></div>
-            <p className="approach-note">Your turn is approaching</p>
-          </div>
+          <div className="hero-stage"><HeroStack /></div>
         </section>
 
-        <section className="stats-strip" aria-label="QueLess impact statistics">
-          <Stat value="Sample" label="statistics below are presentation data" />
-          <Stat value="25+" label="demo business queues supported" />
-          <Stat value="8k+" label="demo customer turns managed" />
+        <section className="live-strip" aria-label="Sample live queue">
+          <header><strong>ABC Clinic · Live queue</strong><span>Sample data</span></header>
+          <dl>
+            <div><dt>Your token</dt><dd>#47</dd></div>
+            <div><dt>Now serving</dt><dd>#39</dd></div>
+            <div><dt>People ahead</dt><dd>7</dd></div>
+            <div><dt>Estimated wait</dt><dd>35-45 min</dd></div>
+          </dl>
+          <div className="progress-track"><span style={{ width: '62%' }} /></div>
+          <p>Your turn is approaching</p>
         </section>
 
         <section className="section-grid">
@@ -151,15 +145,6 @@ export default function LandingPage() {
         <p>QueLess is a React, Express and MySQL queue-management project built for real DBMS workflows.</p>
       </footer>
     </>
-  );
-}
-
-function Stat({ value, label }) {
-  return (
-    <article>
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </article>
   );
 }
 
