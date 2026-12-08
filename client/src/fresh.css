@@ -57,3 +57,15 @@ tbody tr:hover { background: color-mix(in srgb, var(--brand) 6%, transparent); }
   .side-links { display: flex; flex-direction: row; overflow-x: auto; margin-top: var(--sp-3); gap: var(--sp-2); }
   .side-links a { flex: 0 0 auto; white-space: nowrap; }
 }
+
+/* Review fixes: contrast and undefined variables */
+:root { --primary: var(--brand); --border: var(--line); }
+.tab-badge, .step-number.dest, .hud-turn-icon-box { color: var(--on-brand); }
+.auth-submit-btn .spinner-dot { border-color: color-mix(in srgb, var(--on-brand) 35%, transparent); border-top-color: var(--on-brand); }
+:root[data-theme='dark'] .button.danger { color: #2a0906; }
+.auth-alert.success, .form-success { color: color-mix(in srgb, var(--accent) 45%, var(--text)); }
+.status-badge.approaching, .status-badge.appointment { color: color-mix(in srgb, var(--brand-2) 55%, var(--text)); }
+.recharts-cartesian-axis-tick text { fill: var(--muted); }
+.recharts-default-tooltip { background: var(--surface) !important; border-color: var(--line) !important; border-radius: var(--r-sm); }
+.recharts-tooltip-label, .recharts-tooltip-item { color: var(--text) !important; }
+.cta-section .button svg { width: 18px; height: 18px; color: inherit; }
