@@ -7,6 +7,7 @@ import { ThemeProvider } from './context/ThemeContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { QueueProvider } from './context/QueueContext.jsx';
 import './styles.css';
+import './fresh.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
