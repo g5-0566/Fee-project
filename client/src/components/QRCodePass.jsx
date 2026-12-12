@@ -48,7 +48,7 @@ export default function QRCodePass({ value = '', size = 160, label = 'Scan at co
           const isOuter = r === 0 || r === 6 || c === 0 || c === 6;
           const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
           if (isOuter || isCenter) {
-            ctx.fillStyle = '#0f8f83';
+            ctx.fillStyle = '#18181b';
             ctx.fillRect((startCol + c) * cellSize, (startRow + r) * cellSize, cellSize, cellSize);
           }
         }

@@ -1,71 +1,84 @@
-/* Fresh stack layer: loaded after styles.css, restyles existing class names. */
-body { line-height: 1.55; }
+/* Map Glass: loaded after styles.css. Black, amber and cream, with the city map showing through frosted panels. */
+body {
+  line-height: 1.55;
+  background: linear-gradient(var(--veil), var(--veil)), url('./assets/city-map.jpg') center / cover fixed;
+}
+@media (max-width: 860px) { body { background-attachment: scroll; } }
 h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.15; }
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 60%, transparent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+.eyebrow { color: var(--amber-text); }
 
+/* Buttons */
 .button, .icon-button, .auth-submit-btn, .auth-back-btn, .demo-trigger-btn, .nav-button, .desktop-nav a { border-radius: var(--r-pill); }
 .button:not(.secondary):not(.ghost):not(.danger), .auth-submit-btn { background: var(--brand); color: var(--on-brand); }
 .button.secondary { background: var(--brand-soft); color: var(--text); border-color: transparent; }
-.button.ghost { border: 1px solid var(--line); }
-.logo-mark { border-radius: 12px; color: var(--on-brand); }
-.desktop-nav a.active, .mobile-nav-link.active { background: var(--brand-soft); }
+.button.ghost { border: 1px solid var(--line); background: var(--glass); }
+.logo-mark { border-radius: 12px; background: #18181b; color: #f59e0b; box-shadow: none; }
+.desktop-nav a.active, .mobile-nav-link.active { background: var(--brand-soft); color: var(--amber-text); }
 
-.panel, .auth-card, .business-card, .details-panel, .booking-panel, .feature-card, .queue-metric, .stat-card, .toolbar-panel,
-.spotlight-card, .qr-pass-card, .smart-recommendation-card, .syllabus-card, .tech-card, .about-hero, .not-found-box,
-.modal-box, .mappls-modal-card, .error-boundary-card, .tv-token-card, .tv-upcoming-section, .chart-panel {
+/* Glass surfaces */
+:root:root :is(.panel, .auth-card, .business-card, .details-panel, .booking-panel, .feature-card, .queue-metric, .stat-card, .toolbar-panel,
+  .qr-pass-card, .smart-recommendation-card, .syllabus-card, .tech-card, .about-hero, .not-found-box, .tv-token-card,
+  .tv-upcoming-section, .chart-panel, .detailed-card, .error-boundary-card, .queue-summary-card, .faq-card, .hero-panel) {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
 }
-.panel, .business-card, .details-panel, .booking-panel, .queue-metric, .stat-card, .toolbar-panel { box-shadow: var(--shadow-sm); }
-.business-card, .stat-card { transition: transform .2s ease, box-shadow .2s ease; }
-.business-card:hover, .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+:root:root :is(.modal-box, .mappls-modal-card) { background: var(--glass-strong); border-radius: var(--r-lg); }
+:root:root :is(.topbar, .sidebar) { background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: var(--line); }
+:root:root .mobile-nav-drawer { background: var(--glass-strong); border-color: var(--line); }
+.business-card, .stat-card, .detailed-card { transition: transform .2s ease, box-shadow .2s ease; }
+.business-card:hover, .stat-card:hover, .detailed-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 
+/* Forms */
 input, select, textarea, .auth-input, .auth-select, .form-field-input, .table-search-input, .table-filter-select { border-radius: var(--r-md); }
+:root:root :is(input, select, textarea, .auth-input, .auth-select, .form-field-input, .table-search-input, .table-filter-select) { background: var(--surface); color: var(--text); }
 .type-pill, .status-badge, .auth-pill-badge, .tab-btn, .tab-badge, .sibling-chip, .distance-pill { border-radius: var(--r-pill); }
 .toast, .auth-alert, .service-option, .list-row, .queue-row, .tv-queue-row, .details-info-box, .rec-branch-box { border-radius: var(--r-md); }
-.tabs-strip { border-radius: var(--r-lg); }
+.type-pill, .auth-pill-badge { background: var(--brand-soft); color: var(--amber-text); }
 
-/* Auth */
-.auth-page { background: radial-gradient(circle at 15% 10%, var(--brand-soft), transparent 55%), radial-gradient(circle at 90% 90%, color-mix(in srgb, var(--brand-2) 16%, transparent), transparent 50%), var(--bg); }
-.auth-card { box-shadow: var(--shadow-lg); border: 1px solid var(--line); }
+/* Auth pages: city map behind a glass card */
+.auth-page { background: transparent; }
+.auth-page::before, .auth-page::after, .auth-card::before, .auth-card::after { display: none; }
+.auth-card { box-shadow: var(--shadow-lg); }
 .auth-input { min-height: 48px; }
+.auth-highlight-link, .auth-forgot-link, .auth-sub-link { color: var(--text); font-weight: 800; }
 
 /* Dashboards */
-.sidebar { background: var(--surface); border-right: 1px solid var(--line); }
-.side-links a { border-radius: var(--r-pill); padding-inline: var(--sp-4); }
+.sidebar { border-right: 1px solid var(--line); }
+.side-links a { border-radius: var(--r-pill); padding-inline: var(--sp-4); color: var(--text); }
 .side-links a.active { background: var(--brand); color: var(--on-brand); }
-.side-links a.active svg { color: inherit; }
+.side-links a.active svg { color: var(--accent); }
+:root[data-theme='dark'] .side-links a.active svg { color: var(--on-brand); }
 .dashboard-header h1 { font-size: var(--fs-xl); }
-.stat-icon svg { background: var(--brand-soft); border-radius: var(--r-sm); padding: 6px; box-sizing: content-box; }
+.stat-icon svg { color: var(--amber-text); background: var(--brand-soft); border-radius: var(--r-sm); padding: 6px; box-sizing: content-box; }
 th { text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; }
-tbody tr:hover { background: color-mix(in srgb, var(--brand) 6%, transparent); }
-
-@media (prefers-reduced-motion: reduce) {
-  .business-card, .stat-card { transition: none; }
-  .business-card:hover, .stat-card:hover { transform: none; }
-}
-
-/* Staff spotlight contrast */
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .spotlight-card.serving, .spotlight-card.next { background: var(--brand-soft); color: var(--text); border-color: var(--line); }
-.spotlight-card .spotlight-label, .spotlight-card .spotlight-token { color: var(--brand); }
+.spotlight-card .spotlight-label, .spotlight-card .spotlight-token { color: var(--amber-text); }
 .spotlight-card .spotlight-info strong { color: var(--text); }
 .spotlight-card .spotlight-info span { color: var(--muted); }
-
-/* Phones: sidebar becomes one scrollable row of pills */
-@media (max-width: 860px) {
-  .dashboard-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .sidebar { position: static; height: auto; min-width: 0; padding: var(--sp-3) var(--sp-4); border-right: 0; border-bottom: 1px solid var(--line); }
-  .side-links { display: flex; flex-direction: row; overflow-x: auto; margin-top: var(--sp-3); gap: var(--sp-2); }
-  .side-links a { flex: 0 0 auto; white-space: nowrap; }
-}
-
-/* Review fixes: contrast and undefined variables */
-:root { --primary: var(--brand); --border: var(--line); }
-.tab-badge, .step-number.dest, .hud-turn-icon-box { color: var(--on-brand); }
-.auth-submit-btn .spinner-dot { border-color: color-mix(in srgb, var(--on-brand) 35%, transparent); border-top-color: var(--on-brand); }
-:root[data-theme='dark'] .button.danger { color: #2a0906; }
-.auth-alert.success, .form-success { color: color-mix(in srgb, var(--accent) 45%, var(--text)); }
-.status-badge.approaching, .status-badge.appointment { color: color-mix(in srgb, var(--brand-2) 55%, var(--text)); }
+.tab-btn.active { background: var(--brand); color: var(--on-brand); }
+.tab-badge, .step-number.dest, .hud-turn-icon-box { color: var(--on-brand); background: var(--accent); }
+:root[data-theme='dark'] .tab-badge { color: #18181b; }
 .recharts-cartesian-axis-tick text { fill: var(--muted); }
 .recharts-default-tooltip { background: var(--surface) !important; border-color: var(--line) !important; border-radius: var(--r-sm); }
 .recharts-tooltip-label, .recharts-tooltip-item { color: var(--text) !important; }
-.cta-section .button svg { width: 18px; height: 18px; color: inherit; }
+
+/* Status tones that must stay readable on both themes */
+:root { --primary: var(--brand); --border: var(--line); }
+.auth-submit-btn .spinner-dot { border-color: color-mix(in srgb, var(--on-brand) 35%, transparent); border-top-color: var(--on-brand); }
+:root[data-theme='dark'] .button.danger { color: #2a0906; }
+.auth-alert.success, .form-success { color: color-mix(in srgb, #15803d 70%, var(--text)); }
+.status-badge.approaching, .status-badge.appointment { color: var(--amber-text); }
+
+/* About / 404 / footer */
+.site-footer { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .business-card, .stat-card, .detailed-card { transition: none; }
+  .business-card:hover, .stat-card:hover, .detailed-card:hover { transform: none; }
+}
