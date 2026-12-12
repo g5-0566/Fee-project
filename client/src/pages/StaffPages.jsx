@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   BarChart3, Building, CalendarDays, CheckCircle2, ClipboardList,
   Download, History, LayoutDashboard, MonitorPlay, Pause, Play,
-  Plus, Scissors, Settings2, UserPlus, Navigation, ArrowUpDown
+  Plus, Scissors, Settings2, UserPlus, Navigation, ArrowUpDown, Wallet
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
@@ -20,6 +20,8 @@ import { useStaffStore } from '../store/staffStore.js';
 import { apiRequest } from '../services/api.js';
 import { announceToken, playChimeTone } from '../utils/audio.js';
 import { openMapNavigation } from '../utils/geo.js';
+import { formatMoney, serviceFee } from '../utils/payments.js';
+import { statusClass } from '../utils/format.js';
 import { useFormValidation } from '../hooks/useFormValidation.js';
 import { useTableControls } from '../hooks/useTableControls.js';
 import { usePagination } from '../hooks/usePagination.js';
@@ -31,6 +33,7 @@ const staffLinks = [
   { to: '/staff/walk-in', label: 'Add Walk-in', icon: <UserPlus size={18} /> },
   { to: '/staff/services', label: 'Services', icon: <Settings2 size={18} /> },
   { to: '/staff/branch', label: 'Branch Settings', icon: <Building size={18} /> },
+  { to: '/staff/payments', label: 'Payments', icon: <Wallet size={18} /> },
   { to: '/staff/statistics', label: 'Statistics', icon: <BarChart3 size={18} /> },
   { to: '/staff/history', label: 'History', icon: <History size={18} /> },
 ];
@@ -569,12 +572,13 @@ export function AddWalkIn() {
 export function ServiceManagement() {
   const { showToast } = useToast();
   const [services, setServices] = useState([]);
-  const [form, setForm] = useState({ service_name: '', default_duration_minutes: 10 });
+  const [form, setForm] = useState({ service_name: '', default_duration_minutes: 10, fee: 100 });
 
   // Validation (Syllabus 55-60)
   const { errors, validate, clearField } = useFormValidation({
     service_name: { required: true, label: 'Service Name', minLength: 2 },
     default_duration_minutes: { required: true, label: 'Duration', min: 1, max: 240 },
+    fee: { required: true, label: 'Fee', min: 0, max: 100000 },
   });
 
   async function load() {
@@ -587,7 +591,7 @@ export function ServiceManagement() {
     if (!validate(form)) return;
     try {
       await apiRequest('/staff/services', { method: 'POST', body: form, staff: true });
-      setForm({ service_name: '', default_duration_minutes: 10 });
+      setForm({ service_name: '', default_duration_minutes: 10, fee: 100 });
       showToast('Service added successfully!', 'success');
       load();
     } catch (error) {
@@ -616,6 +620,14 @@ export function ServiceManagement() {
             error={errors.default_duration_minutes}
             helperText="Recommended: 5–60 min"
           />
+          <FormField
+            id="svc-fee" label="Fee (₹)" required
+            type="number" min="0" max="100000"
+            value={form.fee}
+            onChange={(e) => { setForm({ ...form, fee: Number(e.target.value) }); clearField('fee'); }}
+            error={errors.fee}
+            helperText="Customers also pay a ₹10 platform fee"
+          />
           <button className="button">Add Service</button>
         </form>
       </div>
@@ -623,12 +635,13 @@ export function ServiceManagement() {
       <div className="panel">
         <h2>Active Services</h2>
         <table>
-          <thead><tr><th>Service</th><th>Default Duration</th><th>Historical Average</th><th>Completed</th></tr></thead>
+          <thead><tr><th>Service</th><th>Default Duration</th><th>Fee</th><th>Historical Average</th><th>Completed</th></tr></thead>
           <tbody>
             {services.map((service) => (
               <tr key={service.service_id}>
                 <td>{service.service_name}</td>
                 <td>{service.default_duration_minutes} min</td>
+                <td>{formatMoney(serviceFee(service))}</td>
                 <td>{service.calculated_average_minutes || service.default_duration_minutes} min</td>
                 <td>{service.completed_count || 0}</td>
               </tr>
@@ -831,6 +844,81 @@ export function StaffHistory() {
           </tbody>
         </table>
         {!loading && !pg.paginated.length && !error && <p className="empty">No historical data loaded.</p>}
+        <Pagination {...pg} />
+      </div>
+    </StaffShell>
+  );
+}
+
+// ─── Staff Payments ───────────────────────────────────────────────────────────
+export function StaffPayments() {
+  const [data, setData] = useState({ totals: { collected: 0, due_at_counter: 0, payment_count: 0 }, payments: [] });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    apiRequest('/staff/payments', { staff: true, signal: controller.signal })
+      .then((result) => { setData(result); setLoading(false); })
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        setError(err.message || 'Could not load payments.');
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  const { processed, search, setSearch, filter, setFilter } = useTableControls(data.payments, {
+    searchFields: ['reference', 'customer_name', 'service_name'],
+    filterField: 'method',
+  });
+  const pg = usePagination(processed, 10);
+
+  return (
+    <StaffShell title="Payments" subtitle="Demo payments recorded in MySQL for your branch">
+      <div className="stats-grid">
+        <StatCard icon={<Wallet size={20} />} label="Collected" value={formatMoney(data.totals.collected)} caption="Paid online" />
+        <StatCard icon={<ClipboardList size={20} />} label="Due at counter" value={formatMoney(data.totals.due_at_counter)} caption="Reserved, pay later" />
+        <StatCard icon={<CheckCircle2 size={20} />} label="Payments" value={data.totals.payment_count} caption="All time" />
+      </div>
+
+      <div className="toolbar-panel">
+        <input className="table-search-input" placeholder="Search reference, customer or service..." value={search} onChange={(e) => setSearch(e.target.value)} />
+        <select className="table-filter-select" value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <option value="">All Methods</option>
+          {['UPI', 'Card', 'Counter'].map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+        <button className="button ghost small" type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>Refresh</button>
+      </div>
+
+      {error && <div className="soft-alert" role="alert">{error} <button className="button small" type="button" onClick={() => setReloadKey((key) => key + 1)}>Retry</button></div>}
+
+      <div className="panel">
+        <div className="table-header-row">
+          <h2>Payment Log</h2>
+          <span className="table-count">{processed.length} records</span>
+        </div>
+        <table>
+          <thead><tr><th>Reference</th><th>Token</th><th>Customer</th><th>Service</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {loading && Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} cols={7} />)}
+            {!loading && pg.paginated.map((row) => (
+              <tr key={row.payment_id || row.reference}>
+                <td>{row.reference}</td>
+                <td>#{row.token_number}</td>
+                <td>{row.customer_name}</td>
+                <td>{row.service_name}</td>
+                <td>{row.method}</td>
+                <td>{formatMoney(row.amount)}</td>
+                <td><span className={`status-badge ${statusClass(row.status === 'Paid' ? 'Completed' : 'Waiting')}`}>{row.status}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!loading && !pg.paginated.length && !error && <p className="empty">No payments yet.</p>}
         <Pagination {...pg} />
       </div>
     </StaffShell>

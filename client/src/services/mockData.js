@@ -384,6 +384,19 @@ const INITIAL_SEED_DATA = {
 
 let isMockMode = false;
 
+// Demo payment record stored on the queue entry (the real API stores it in the MySQL payments table).
+function makeMockPayment(service, payment) {
+  const method = ['UPI', 'Card', 'Counter'].includes(payment?.method) ? payment.method : 'Counter';
+  const fee = Number.isFinite(Number(service.fee)) ? Number(service.fee) : (Number(service.default_duration_minutes) || 10) * 10;
+  return {
+    amount: fee + 10,
+    method,
+    status: method === 'Counter' ? 'Pay at counter' : 'Paid',
+    reference: `QL-${Date.now().toString(36).toUpperCase()}-DEMO`,
+    paid_at: new Date().toISOString()
+  };
+}
+
 export function isMockModeActive() {
   return isMockMode;
 }
@@ -766,12 +779,13 @@ export async function handleMockRequest(path, options = {}) {
       appointment_time: null,
       joined_at: new Date().toISOString(),
       business_name: business.name,
-      service_name: service.service_name
+      service_name: service.service_name,
+      payment: makeMockPayment(service, body.payment)
     };
 
     db.queueEntries.push(newEntry);
     saveMockDB(db);
-    return { entry_id: newEntry.entry_id, token_number: nextToken };
+    return { entry_id: newEntry.entry_id, token_number: nextToken, payment: newEntry.payment };
   }
 
   if (pathname === '/customer/appointments' && method === 'POST') {
@@ -793,7 +807,8 @@ export async function handleMockRequest(path, options = {}) {
       appointment_time: body.appointment_time,
       joined_at: new Date().toISOString(),
       business_name: business.name,
-      service_name: service.service_name
+      service_name: service.service_name,
+      payment: makeMockPayment(service, body.payment)
     };
 
     const newAppt = {
@@ -813,7 +828,7 @@ export async function handleMockRequest(path, options = {}) {
     db.queueEntries.push(newEntry);
     db.appointments.push(newAppt);
     saveMockDB(db);
-    return { entry_id: newEntry.entry_id, token_number: nextToken };
+    return { entry_id: newEntry.entry_id, token_number: nextToken, payment: newEntry.payment };
   }
 
   const cancelMatch = pathname.match(/^\/customer\/queues\/(\d+)\/cancel$/);
@@ -999,12 +1014,38 @@ export async function handleMockRequest(path, options = {}) {
       service_name: body.service_name,
       default_duration_minutes: Number(body.default_duration_minutes) || 15,
       calculated_average_minutes: Number(body.default_duration_minutes) || 15,
+      fee: Number.isFinite(Number(body.fee)) && body.fee !== '' ? Number(body.fee) : (Number(body.default_duration_minutes) || 15) * 10,
       completed_count: 0,
       waiting_now: 0
     };
     db.services.push(newService);
     saveMockDB(db);
     return newService;
+  }
+
+  if (pathname === '/staff/payments') {
+    const currentBizId = db.staff.business_id || 1;
+    const payments = db.queueEntries
+      .filter((qe) => qe.payment && qe.business_id === currentBizId)
+      .map((qe) => ({
+        payment_id: qe.entry_id,
+        ...qe.payment,
+        token_number: qe.token_number,
+        service_name: qe.service_name,
+        customer_name: qe.customer_name
+      }))
+      .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
+    const sum = (status) => payments.filter((p) => p.status === status).reduce((t, p) => t + p.amount, 0);
+    return {
+      totals: { collected: sum('Paid'), due_at_counter: sum('Pay at counter'), payment_count: payments.length },
+      payments
+    };
+  }
+
+  if (pathname === '/customer/payments') {
+    return db.queueEntries
+      .filter((qe) => qe.payment && qe.customer_id === db.customer.user_id)
+      .map((qe) => ({ payment_id: qe.entry_id, entry_id: qe.entry_id, ...qe.payment, token_number: qe.token_number, business_name: qe.business_name, service_name: qe.service_name }));
   }
 
   if (pathname === '/staff/statistics') {

@@ -8,8 +8,10 @@ export function errorHandler(error, req, res, next) {
   }
 
   const status = error.status || 500;
+  const hideMessage = status >= 500 && process.env.NODE_ENV === 'production';
+  if (status >= 500) console.error(error);
   res.status(status).json({
-    message: error.message || 'Something went wrong.',
+    message: hideMessage ? 'Something went wrong on the server.' : error.message || 'Something went wrong.',
     details: process.env.NODE_ENV === 'production' ? undefined : error.code || error.sqlMessage
   });
 }

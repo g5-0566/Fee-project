@@ -4,6 +4,7 @@ USE queless_db;
 DROP VIEW IF EXISTS active_queue_overview;
 DROP VIEW IF EXISTS service_performance_summary;
 
+DROP TABLE IF EXISTS payments;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS service_duration_history;
 DROP TABLE IF EXISTS queue_entries;
@@ -49,10 +50,12 @@ CREATE TABLE services (
   business_id INT NOT NULL,
   service_name VARCHAR(120) NOT NULL,
   default_duration_minutes INT NOT NULL,
+  fee DECIMAL(8,2) NOT NULL DEFAULT 100.00,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_services_business FOREIGN KEY (business_id) REFERENCES businesses(business_id) ON DELETE CASCADE,
   CONSTRAINT chk_service_duration CHECK (default_duration_minutes BETWEEN 1 AND 240),
+  CONSTRAINT chk_service_fee CHECK (fee >= 0),
   CONSTRAINT uq_business_service UNIQUE (business_id, service_name)
 );
 
@@ -137,6 +140,25 @@ CREATE TABLE notifications (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
+
+-- One payment per queue entry. The amount is calculated by the server
+-- (services.fee + platform fee); card or UPI details are never stored in full.
+CREATE TABLE payments (
+  payment_id INT AUTO_INCREMENT PRIMARY KEY,
+  entry_id INT NOT NULL UNIQUE,
+  user_id INT NOT NULL,
+  amount DECIMAL(8,2) NOT NULL,
+  method ENUM('UPI','Card','Counter') NOT NULL,
+  status ENUM('Paid','Pay at counter','Refunded') NOT NULL,
+  reference VARCHAR(40) NOT NULL UNIQUE,
+  detail_masked VARCHAR(40) NULL,
+  paid_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_payments_entry FOREIGN KEY (entry_id) REFERENCES queue_entries(entry_id) ON DELETE CASCADE,
+  CONSTRAINT fk_payments_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE RESTRICT,
+  CONSTRAINT chk_payment_amount CHECK (amount >= 0)
+);
+
+CREATE INDEX idx_payments_user ON payments(user_id, paid_at);
 
 CREATE INDEX idx_business_type_name ON businesses(type, name);
 CREATE INDEX idx_services_business ON services(business_id);

@@ -8,7 +8,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import { CustomerLogin, CustomerSignup, StaffLogin, StaffSignup, ForgotPassword } from './pages/AuthPages.jsx';
 import { BusinessDetails, BusinessSearch } from './pages/BusinessPages.jsx';
 import { CustomerDashboard, CustomerHistory, NotificationsPage, ProfilePage, QueueTracking, SettingsPage } from './pages/CustomerPages.jsx';
-import { AddWalkIn, ServiceManagement, StaffAppointments, StaffDashboard, StaffHistory, StaffStatistics, TodaysQueue, StaffBranch } from './pages/StaffPages.jsx';
+import { AddWalkIn, ServiceManagement, StaffAppointments, StaffDashboard, StaffHistory, StaffPayments, StaffStatistics, TodaysQueue, StaffBranch } from './pages/StaffPages.jsx';
 import PublicDisplay from './pages/PublicDisplay.jsx';
 
 export default function App() {
@@ -47,6 +47,7 @@ export default function App() {
         <Route path="/staff/services" element={<ProtectedRoute role="staff"><ServiceManagement /></ProtectedRoute>} />
         <Route path="/staff/branch" element={<ProtectedRoute role="staff"><StaffBranch /></ProtectedRoute>} />
         <Route path="/staff/statistics" element={<ProtectedRoute role="staff"><StaffStatistics /></ProtectedRoute>} />
+        <Route path="/staff/payments" element={<ProtectedRoute role="staff"><StaffPayments /></ProtectedRoute>} />
         <Route path="/staff/history" element={<ProtectedRoute role="staff"><StaffHistory /></ProtectedRoute>} />
 
         {/* 404 — replaces silent redirect to "/" */}

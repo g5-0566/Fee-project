@@ -40,6 +40,7 @@ jobs:
           cp client/dist/index.html client/dist/404.html
         env:
           GITHUB_PAGES: 'true'
+          VITE_ALLOW_MOCK: 'true'
           VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - name: Configure GitHub Pages

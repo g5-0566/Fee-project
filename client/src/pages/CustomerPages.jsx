@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Bell, Building2, CalendarDays, History, LayoutDashboard,
   RefreshCw, Settings, Ticket, UserRound, XCircle, Navigation,
-  ClipboardList, ArrowUpDown, Filter, Printer
+  ClipboardList, ArrowUpDown, Filter, Printer, CheckCircle2
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import DashboardShell from '../components/DashboardShell.jsx';
@@ -21,6 +21,7 @@ import { apiRequest } from '../services/api.js';
 import { useTableControls } from '../hooks/useTableControls.js';
 import { usePagination } from '../hooks/usePagination.js';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll.js';
+import { formatMoney } from '../utils/payments.js';
 import { openMapNavigation } from '../utils/geo.js';
 
 const customerLinks = [
@@ -253,6 +254,14 @@ export function QueueTracking() {
         onConfirm={handleCancelQueue}
         onCancel={() => setCancelModal(false)}
       />
+
+      {snapshot.payment && (
+        <div className="pay-receipt" role="status">
+          <CheckCircle2 size={18} />
+          <span><b>{snapshot.payment.status}</b> · {formatMoney(snapshot.payment.amount)} via {snapshot.payment.method}</span>
+          <small>Ref {snapshot.payment.reference}</small>
+        </div>
+      )}
 
       {snapshot.recommendation && snapshot.status !== 'Completed' && (
         <SmartRecommendationCard

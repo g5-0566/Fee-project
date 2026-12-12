@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pool } from '../config/db.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { buildQueueSnapshot, getNextToken, getOrCreateQueue } from '../services/queueService.js';
+import { getServiceFee, recordPayment, validatePayment } from '../services/paymentService.js';
 import { formatWaitRange, queueMessage } from '../services/waitTimeService.js';
 
 const router = Router();
@@ -91,9 +92,12 @@ router.get('/dashboard', async (req, res, next) => {
 });
 
 router.post('/appointments', async (req, res, next) => {
-  const connection = await pool.getConnection();
+  let connection;
   try {
     const { business_id, service_id, appointment_date, appointment_time } = req.body;
+    const payment = validatePayment(req.body.payment);
+    connection = await pool.getConnection();
+    const fee = await getServiceFee(connection, business_id, service_id);
     await connection.beginTransaction();
 
     const [appointmentResult] = await connection.execute(
@@ -110,26 +114,30 @@ router.post('/appointments', async (req, res, next) => {
       [queueId, req.auth.id, appointmentResult.insertId, tokenNumber]
     );
     await connection.execute('UPDATE appointments SET status = ? WHERE appointment_id = ?', ['Waiting', appointmentResult.insertId]);
+    const receipt = await recordPayment(connection, { entryId: entryResult.insertId, userId: req.auth.id, fee, payment });
     await connection.execute(
       'INSERT INTO notifications (user_id, message, type) VALUES (?, ?, ?)',
       [req.auth.id, `Appointment booked. Your token is #${tokenNumber}.`, 'Appointment']
     );
 
     await connection.commit();
-    res.status(201).json({ appointment_id: appointmentResult.insertId, entry_id: entryResult.insertId, token_number: tokenNumber });
+    res.status(201).json({ appointment_id: appointmentResult.insertId, entry_id: entryResult.insertId, token_number: tokenNumber, payment: receipt });
   } catch (error) {
-    await connection.rollback();
+    if (connection) await connection.rollback().catch(() => {});
     next(error);
   } finally {
-    connection.release();
+    if (connection) connection.release();
   }
 });
 
 router.post('/queues/join', async (req, res, next) => {
-  const connection = await pool.getConnection();
+  let connection;
   try {
     const { business_id, service_id } = req.body;
+    const payment = validatePayment(req.body.payment);
     const today = new Date().toISOString().slice(0, 10);
+    connection = await pool.getConnection();
+    const fee = await getServiceFee(connection, business_id, service_id);
     await connection.beginTransaction();
     const queueId = await getOrCreateQueue(connection, business_id, service_id, today);
     const tokenNumber = await getNextToken(connection, queueId);
@@ -138,6 +146,7 @@ router.post('/queues/join', async (req, res, next) => {
        VALUES (?, ?, ?, 'Live Queue', 'Waiting')`,
       [queueId, req.auth.id, tokenNumber]
     );
+    await recordPayment(connection, { entryId: entryResult.insertId, userId: req.auth.id, fee, payment });
     await connection.execute(
       'INSERT INTO notifications (user_id, message, type) VALUES (?, ?, ?)',
       [req.auth.id, `You joined the live queue. Your token is #${tokenNumber}.`, 'Queue']
@@ -145,10 +154,10 @@ router.post('/queues/join', async (req, res, next) => {
     await connection.commit();
     res.status(201).json(await buildQueueSnapshot(entryResult.insertId));
   } catch (error) {
-    await connection.rollback();
+    if (connection) await connection.rollback().catch(() => {});
     next(error);
   } finally {
-    connection.release();
+    if (connection) connection.release();
   }
 });
 
@@ -206,6 +215,26 @@ router.get('/queues/history', async (req, res, next) => {
       [req.auth.id]
     );
     res.json(rows);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/payments', async (req, res, next) => {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT p.payment_id, p.entry_id, p.amount, p.method, p.status, p.reference, p.paid_at,
+              qe.token_number, b.name AS business_name, s.service_name
+       FROM payments p
+       JOIN queue_entries qe ON qe.entry_id = p.entry_id
+       JOIN queues q ON q.queue_id = qe.queue_id
+       JOIN businesses b ON b.business_id = q.business_id
+       JOIN services s ON s.service_id = q.service_id
+       WHERE p.user_id = ?
+       ORDER BY p.paid_at DESC`,
+      [req.auth.id]
+    );
+    res.json(rows.map((r) => ({ ...r, amount: Number(r.amount) })));
   } catch (error) {
     next(error);
   }
