@@ -84,7 +84,7 @@ export function BusinessSearch() {
       <BusinessPageShell title="Find a queue" subtitle="Search businesses, compare live waits, and join a queue.">
         <div className="page-title">
           <span className="eyebrow">Find a queue</span>
-          <h1>Search Businesses &amp; Branches</h1>
+          {customer ? <h2>Search Businesses &amp; Branches</h2> : <h1>Search Businesses &amp; Branches</h1>}
           <p>Choose a business branch, view live wait times, and join virtual queues remotely.</p>
         </div>
 
@@ -406,7 +406,7 @@ export function BusinessDetails() {
               </div>
             </div>
 
-            <h1 className="details-main-title">{business.name}</h1>
+            {customer ? <h2 className="details-main-title">{business.name}</h2> : <h1 className="details-main-title">{business.name}</h1>}
             
             <p className="details-description">
               {business.description || `${business.name} is a premier ${business.type.toLowerCase()} center committed to offering seamless visits with virtual queue management.`}

@@ -396,7 +396,7 @@ export function StaffBranch() {
           <form onSubmit={submit} noValidate>
             {/* FormField reusable component (Syllabus 55-60) */}
             <FormField id="branch_name" label="Branch Name" required placeholder="e.g. Main Branch" {...field('branch_name')} />
-            <FormField id="name" label="Display Full Name" required placeholder="e.g. Apex Health Clinic Main Branch" {...field('name')} />
+            <FormField id="name" label="Display Full Name" required placeholder="e.g. ABC Clinic Main Branch" {...field('name')} />
             <FormField id="address" label="Street Address" required placeholder="e.g. 104 Medical Plaza" {...field('address')} />
             <FormField id="contact" label="Contact Phone" required placeholder="+1 (555) 000-0000" type="tel" {...field('contact')} />
             <div className="grid-2">

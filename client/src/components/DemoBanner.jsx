@@ -34,7 +34,7 @@ export default function DemoBanner() {
           <Database size={13} /> Demo / Offline Mode
         </span>
         <span className="demo-text">
-          Running interactive in-browser storage. <strong>Customer:</strong> <code>john@example.com</code> / <code>password123</code> &bull; <strong>Staff:</strong> <code>clinic_staff</code> / <code>staff123</code>
+          Running interactive in-browser storage. <strong>Customer:</strong> <code>john@example.com</code> / <code>password123</code> &bull; <strong>Staff:</strong> <code>staff@abcclinic.com</code> / <code>password123</code>
         </span>
         <div className="demo-actions">
           <button className="demo-reset-btn" onClick={() => setConfirmReset(true)} title="Reset demo data to initial state">

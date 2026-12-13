@@ -199,7 +199,7 @@ function AuthForm({ mode, eyebrow, title, subtitle, buttonText }) {
                       id="auth-biz-name"
                       type="text"
                       className="auth-input"
-                      placeholder="e.g. Apex Health Clinic"
+                      placeholder="e.g. ABC Clinic"
                       value={form.business_name}
                       onChange={(e) => updateField('business_name', e.target.value)}
                       required

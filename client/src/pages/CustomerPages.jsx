@@ -15,6 +15,8 @@ import Modal from '../components/Modal.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { SkeletonRow } from '../components/SkeletonRow.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
+import { statusClass } from '../utils/format.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useQueue } from '../context/QueueContext.jsx';
 import { apiRequest } from '../services/api.js';
@@ -145,7 +147,7 @@ export function CustomerDashboard() {
                 </div>
                 <button
                   className="icon-button"
-                  title="Cancel queue entry"
+                  title="Cancel queue entry" aria-label="Cancel queue entry"
                   onClick={() => setCancelModal({ open: true, entryId: item.entry_id })}
                 >
                   <XCircle size={17} />
@@ -454,13 +456,57 @@ export function NotificationsPage() {
 // ─── Profile Page ─────────────────────────────────────────────────────────────
 export function ProfilePage() {
   const { customer } = useAuth();
+  const [payments, setPayments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiRequest('/customer/payments', { signal: controller.signal })
+      .then((rows) => { setPayments(rows); setLoading(false); })
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        setError(err.message || 'Could not load your payments.');
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const totalPaid = payments.filter((p) => p.status === 'Paid').reduce((sum, p) => sum + Number(p.amount), 0);
+
   return (
-    <CustomerShell title="Profile">
+    <CustomerShell title="Profile" subtitle="Your account and payment history.">
       <div className="panel profile-card">
         <UserRound size={42} />
         <h2>{customer?.name || 'Customer'}</h2>
         <p>{customer?.email || 'Login to load your profile.'}</p>
         <p>{customer?.phone}</p>
+      </div>
+
+      <div className="panel">
+        <div className="table-header-row">
+          <h2>My Payments</h2>
+          <span className="table-count">{payments.length} payments &bull; {formatMoney(totalPaid)} paid online</span>
+        </div>
+        {error && <p className="soft-alert" role="alert">{error}</p>}
+        {!loading && !error && !payments.length && <p className="empty">No payments yet. Join a queue to see receipts here.</p>}
+        {payments.length > 0 && (
+          <table>
+            <thead><tr><th>Reference</th><th>Business</th><th>Service</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              {payments.map((p) => (
+                <tr key={p.reference}>
+                  <td>{p.reference}</td>
+                  <td>{p.business_name}</td>
+                  <td>{p.service_name}</td>
+                  <td>{p.method}</td>
+                  <td>{formatMoney(p.amount)}</td>
+                  <td><span className={`status-badge ${statusClass(p.status === 'Paid' ? 'Completed' : 'Waiting')}`}>{p.status}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </CustomerShell>
   );
@@ -468,11 +514,28 @@ export function ProfilePage() {
 
 // ─── Settings Page ────────────────────────────────────────────────────────────
 export function SettingsPage() {
+  const { customer, logoutCustomer } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const navigate = useNavigate();
+
   return (
-    <CustomerShell title="Settings">
+    <CustomerShell title="Settings" subtitle="Appearance and account.">
       <div className="panel">
-        <h2>Preferences</h2>
-        <p>Theme preference is saved automatically and stays after refresh.</p>
+        <h2>Appearance</h2>
+        <p className="muted-text">Your choice is saved on this device.</p>
+        <div className="settings-choice" role="radiogroup" aria-label="Theme">
+          {['light', 'dark'].map((mode) => (
+            <button key={mode} type="button" role="radio" aria-checked={theme === mode}
+              className={`settings-option${theme === mode ? ' active' : ''}`} onClick={() => setTheme(mode)}>
+              {mode === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="panel">
+        <h2>Account</h2>
+        <p className="muted-text">Signed in as <strong>{customer?.email || 'unknown'}</strong>.</p>
+        <button type="button" className="button ghost" onClick={() => { logoutCustomer(); navigate('/login'); }}>Sign out of this device</button>
       </div>
     </CustomerShell>
   );
