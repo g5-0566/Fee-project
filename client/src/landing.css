@@ -70,3 +70,16 @@ details.city-card summary { font-weight: 700; cursor: pointer; }
   .city-grid, .city-two { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .city-hud { transition: none; } }
+
+/* Stronger halo for text that sits directly on the map (no boxes) */
+.city-after > section > h2, .city-after > section > .eyebrow, .city-after > section > p,
+details.city-card > summary, .city-footer, .city-footer p {
+  text-shadow: 0 0 2px var(--bg), 0 0 6px var(--bg), 0 0 12px var(--bg), 0 0 22px var(--bg), 0 0 36px var(--bg), 0 0 52px var(--bg);
+}
+.city-after > section > h2 { color: var(--text); font-weight: 800; }
+.city-after > section > .eyebrow { font-weight: 800; }
+.city-footer p { color: var(--text); }
+.city-after .city-card:not(.dark) h2, .city-after .city-card:not(.dark) h3, .city-after .city-card:not(.dark) p, .city-after .city-card:not(.dark) li, .city-after .city-card:not(.dark) summary {
+  text-shadow: 0 0 2px var(--bg), 0 0 6px var(--bg), 0 0 12px var(--bg), 0 0 22px var(--bg), 0 0 36px var(--bg);
+}
+:root:not([data-theme='dark']) .city-after .city-card:not(.dark) p, :root:not([data-theme='dark']) .city-after .city-card:not(.dark) li { color: #3f3f46; }
