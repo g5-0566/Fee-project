@@ -123,3 +123,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .settings-choice { display: inline-flex; gap: 8px; padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface-2); }
 .settings-option { border: 0; background: none; font: inherit; font-weight: 700; padding: 10px 22px; border-radius: 99px; color: var(--muted); cursor: pointer; }
 .settings-option.active { background: var(--brand); color: var(--on-brand); }
+
+/* Outline-style danger button (cancel actions) — keeps text readable on glass */
+.button.danger.ghost { color: var(--danger); background: var(--glass); border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent); }
+.button.danger.ghost:hover { background: color-mix(in srgb, var(--danger) 12%, var(--glass)); }
+:root[data-theme='dark'] .button.danger.ghost { color: var(--danger); }
