@@ -100,3 +100,4 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .pay-done h3, .pay-done p { margin: 0; }
 .pay-receipt { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; margin-bottom: 16px; border-radius: 16px; background: var(--brand-soft); color: var(--amber-text); border: 1px solid var(--line); }
 .pay-receipt small { margin-left: auto; opacity: .85; }
+.button.icon-btn { padding: 0; width: 40px; height: 40px; min-width: 40px; display: inline-grid; place-items: center; }

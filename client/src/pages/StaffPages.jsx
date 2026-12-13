@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   BarChart3, Building, CalendarDays, CheckCircle2, ClipboardList,
   Download, History, LayoutDashboard, MonitorPlay, Pause, Play,
-  Plus, Scissors, Settings2, UserPlus, Navigation, ArrowUpDown, Wallet
+  Plus, Scissors, Settings2, UserPlus, Navigation, ArrowUpDown, Wallet, RefreshCw
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
@@ -807,7 +807,7 @@ export function StaffHistory() {
           <option value="">All Statuses</option>
           {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <button className="button ghost small" type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>Retry / Refresh</button>
+        <button className="button ghost small icon-btn" type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading} aria-label="Refresh" title="Refresh"><RefreshCw size={16} /></button>
         {rows.length > 0 && (
           <button className="button ghost small" onClick={() => downloadCSV('queue-history', rows)}>
             <Download size={15} /> Export CSV
@@ -891,7 +891,7 @@ export function StaffPayments() {
           <option value="">All Methods</option>
           {['UPI', 'Card', 'Counter'].map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
-        <button className="button ghost small" type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>Refresh</button>
+        <button className="button ghost small icon-btn" type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading} aria-label="Refresh" title="Refresh"><RefreshCw size={16} /></button>
       </div>
 
       {error && <div className="soft-alert" role="alert">{error} <button className="button small" type="button" onClick={() => setReloadKey((key) => key + 1)}>Retry</button></div>}

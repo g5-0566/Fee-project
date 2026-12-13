@@ -31,7 +31,7 @@ const features = [
   'Paginated tables with search, filter, and sort',
   'Debounced search inputs',
   'Retryable data loading with request cancellation',
-  'Infinite-scroll history view alongside paginated tables',
+  'Paginated history tables with search, filter and sort',
   'Skeleton loading states',
   'Mobile-responsive sidebar with hamburger toggle',
   'Protected routes with role-based access control',
@@ -43,7 +43,7 @@ const syllabusCoverage = [
   { topics: '49–54', name: 'Context API & State Architecture', evidence: 'AuthContext, ThemeContext, ToastContext, QueueContext, Zustand staffStore, global vs local state' },
   { topics: '55–60', name: 'Form Handling & Validation', evidence: 'Shared useFormValidation rules for authentication, appointments, staff branch settings and walk-ins; reusable FormField supports inputs, selects and text areas' },
   { topics: '61–66', name: 'Modal, Tabs, Toast, Search/Filter/Sort', evidence: 'Modal replaces confirm(), Tabs on dashboards, global Toast system, useTableControls hook' },
-  { topics: '67–72', name: 'REST APIs, Pagination, Debounce, CRUD', evidence: 'fetch-based REST client with visible mock mode, retry and abort handling; paginated and infinite-scroll history, debounced search; queue, service and branch create/read/update/cancel flows' },
+  { topics: '67–72', name: 'REST APIs, Pagination, Debounce, CRUD', evidence: 'fetch-based REST client with visible mock mode, retry and abort handling; paginated history, debounced search; queue, service and branch create/read/update/cancel flows' },
 ];
 
 export default function AboutPage() {

@@ -20,7 +20,6 @@ import { useQueue } from '../context/QueueContext.jsx';
 import { apiRequest } from '../services/api.js';
 import { useTableControls } from '../hooks/useTableControls.js';
 import { usePagination } from '../hooks/usePagination.js';
-import { useInfiniteScroll } from '../hooks/useInfiniteScroll.js';
 import { formatMoney } from '../utils/payments.js';
 import { openMapNavigation } from '../utils/geo.js';
 
@@ -333,7 +332,6 @@ export function CustomerHistory({ type }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
-  const [viewMode, setViewMode] = useState('pages');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -357,8 +355,7 @@ export function CustomerHistory({ type }) {
 
   // Pagination (Syllabus 67-72)
   const pg = usePagination(processed, 10);
-  const infinite = useInfiniteScroll(processed, 10);
-  const displayedRows = viewMode === 'pages' ? pg.paginated : infinite.visible;
+  const displayedRows = pg.paginated;
 
   const statuses = [...new Set(rows.map((r) => r.status))];
 
@@ -384,10 +381,7 @@ export function CustomerHistory({ type }) {
           <option value="">All Statuses</option>
           {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <button className="button ghost small" type="button" onClick={() => setViewMode((mode) => mode === 'pages' ? 'infinite' : 'pages')}>
-          Use {viewMode === 'pages' ? 'infinite scroll' : 'pagination'}
-        </button>
-        <button className="button ghost small" type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading}>Retry / Refresh</button>
+        <button className="button ghost small icon-btn" type="button" onClick={() => setReloadKey((key) => key + 1)} disabled={loading} aria-label="Refresh" title="Refresh"><RefreshCw size={16} /></button>
       </div>
 
       {error && <div className="soft-alert" role="alert">{error} <button className="button small" type="button" onClick={() => setReloadKey((key) => key + 1)}>Retry</button></div>}
@@ -414,9 +408,7 @@ export function CustomerHistory({ type }) {
           </tbody>
         </table>
         {!loading && !displayedRows.length && !error && <p className="empty">No records found.</p>}
-        {!loading && viewMode === 'pages' && <Pagination {...pg} />}
-        {!loading && viewMode === 'infinite' && infinite.hasMore && <div ref={infinite.sentinelRef} className="pagination-info" aria-live="polite">Showing {displayedRows.length} of {processed.length}; scroll for more…</div>}
-        {!loading && viewMode === 'infinite' && !infinite.hasMore && processed.length > 0 && <div className="pagination-info">All {processed.length} records shown.</div>}
+        {!loading && <Pagination {...pg} />}
       </div>
     </CustomerShell>
   );
