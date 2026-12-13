@@ -14,9 +14,9 @@ const INITIAL_SEED_DATA = {
     // --- APEX HEALTH CLINIC BRANCH NETWORK ---
     {
       business_id: 1,
-      brand_name: 'Apex Health Clinic',
+      brand_name: 'ABC Clinic',
       branch_name: 'Main Branch',
-      name: 'Apex Health Clinic Main Branch',
+      name: 'ABC Clinic Main Branch',
       type: 'Clinic',
       address: '104 Medical Plaza, Central Avenue',
       contact: '+1 (555) 234-8900',
@@ -32,9 +32,9 @@ const INITIAL_SEED_DATA = {
     },
     {
       business_id: 10,
-      brand_name: 'Apex Health Clinic',
+      brand_name: 'ABC Clinic',
       branch_name: 'Sector 17 Branch',
-      name: 'Apex Health Clinic Sector 17',
+      name: 'ABC Clinic Sector 17',
       type: 'Clinic',
       address: 'Shop 42, Sector 17 Commercial Complex',
       contact: '+1 (555) 234-8917',
@@ -50,9 +50,9 @@ const INITIAL_SEED_DATA = {
     },
     {
       business_id: 11,
-      brand_name: 'Apex Health Clinic',
+      brand_name: 'ABC Clinic',
       branch_name: 'Sector 22 Branch',
-      name: 'Apex Health Clinic Sector 22',
+      name: 'ABC Clinic Sector 22',
       type: 'Clinic',
       address: 'Plot 88, Sector 22 Market Circle',
       contact: '+1 (555) 234-8922',
@@ -228,7 +228,7 @@ const INITIAL_SEED_DATA = {
       booking_type: 'queue',
       appointment_time: null,
       joined_at: new Date(Date.now() - 25 * 60000).toISOString(),
-      business_name: 'Apex Health Clinic Main Branch',
+      business_name: 'ABC Clinic Main Branch',
       service_name: 'General Physician Consultation',
     },
     {
@@ -244,7 +244,7 @@ const INITIAL_SEED_DATA = {
       booking_type: 'queue',
       appointment_time: null,
       joined_at: new Date(Date.now() - 40 * 60000).toISOString(),
-      business_name: 'Apex Health Clinic Main Branch',
+      business_name: 'ABC Clinic Main Branch',
       service_name: 'General Physician Consultation',
     },
     {
@@ -260,7 +260,7 @@ const INITIAL_SEED_DATA = {
       booking_type: 'walk-in',
       appointment_time: null,
       joined_at: new Date(Date.now() - 30 * 60000).toISOString(),
-      business_name: 'Apex Health Clinic Main Branch',
+      business_name: 'ABC Clinic Main Branch',
       service_name: 'General Physician Consultation',
     },
     {
@@ -276,7 +276,7 @@ const INITIAL_SEED_DATA = {
       booking_type: 'walk-in',
       appointment_time: null,
       joined_at: new Date(Date.now() - 20 * 60000).toISOString(),
-      business_name: 'Apex Health Clinic Main Branch',
+      business_name: 'ABC Clinic Main Branch',
       service_name: 'General Physician Consultation',
     }
   ],
@@ -289,7 +289,7 @@ const INITIAL_SEED_DATA = {
       user_id: 1,
       customer_name: 'John Doe',
       phone: '+1 555-0199',
-      business_name: 'Apex Health Clinic Main Branch',
+      business_name: 'ABC Clinic Main Branch',
       service_name: 'General Physician Consultation',
       appointment_date: new Date().toISOString().slice(0, 10),
       appointment_time: '14:30',
@@ -301,7 +301,7 @@ const INITIAL_SEED_DATA = {
     {
       notification_id: 1,
       user_id: 1,
-      message: 'Apex Health Clinic Main Branch is currently busy (~50 min wait). Sector 17 branch has only 3 people waiting!',
+      message: 'ABC Clinic Main Branch is currently busy (~50 min wait). Sector 17 branch has only 3 people waiting!',
       type: 'System',
       created_at: new Date(Date.now() - 2 * 60000).toISOString()
     },
@@ -328,7 +328,7 @@ const INITIAL_SEED_DATA = {
       booking_type: 'queue',
       completed_at: new Date(Date.now() - 15 * 60000).toISOString(),
       service_name: 'General Physician Consultation',
-      business_name: 'Apex Health Clinic Main Branch',
+      business_name: 'ABC Clinic Main Branch',
     },
     {
       entry_id: 98,
@@ -343,7 +343,7 @@ const INITIAL_SEED_DATA = {
       booking_type: 'appointment',
       completed_at: new Date(Date.now() - 35 * 60000).toISOString(),
       service_name: 'General Physician Consultation',
-      business_name: 'Apex Health Clinic Main Branch',
+      business_name: 'ABC Clinic Main Branch',
     },
     {
       entry_id: 97,
@@ -358,7 +358,7 @@ const INITIAL_SEED_DATA = {
       booking_type: 'queue',
       completed_at: new Date(Date.now() - 50 * 60000).toISOString(),
       service_name: 'General Physician Consultation',
-      business_name: 'Apex Health Clinic Main Branch',
+      business_name: 'ABC Clinic Main Branch',
     }
   ],
 
@@ -372,9 +372,9 @@ const INITIAL_SEED_DATA = {
   staff: {
     staff_id: 1,
     business_id: 1,
-    brand_name: 'Apex Health Clinic',
+    brand_name: 'ABC Clinic',
     branch_name: 'Main Branch',
-    business_name: 'Apex Health Clinic Main Branch',
+    business_name: 'ABC Clinic Main Branch',
     business_type: 'Clinic',
     name: 'Clinic Desk Staff',
     email: 'clinic_staff',

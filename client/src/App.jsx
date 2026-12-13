@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import DemoBanner from './components/DemoBanner.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -11,9 +12,36 @@ import { CustomerDashboard, CustomerHistory, NotificationsPage, ProfilePage, Que
 import { AddWalkIn, ServiceManagement, StaffAppointments, StaffDashboard, StaffHistory, StaffPayments, StaffStatistics, TodaysQueue, StaffBranch } from './pages/StaffPages.jsx';
 import PublicDisplay from './pages/PublicDisplay.jsx';
 
+const PAGE_TITLES = {
+  '/': 'Home', '/about': 'About', '/login': 'Customer Login', '/signup': 'Create Account',
+  '/staff/login': 'Staff Login', '/staff/signup': 'Register Your Business', '/forgot-password': 'Reset Password',
+  '/businesses': 'Find a Queue', '/customer/dashboard': 'My Dashboard', '/customer/businesses': 'Find a Queue',
+  '/customer/appointments': 'Appointments', '/customer/queues': 'Queue History', '/customer/notifications': 'Notifications',
+  '/customer/profile': 'Profile', '/customer/settings': 'Settings', '/staff/dashboard': 'Staff Dashboard',
+  '/staff/queue': "Today's Queue", '/staff/appointments': 'Appointments', '/staff/walk-in': 'Add Walk-in',
+  '/staff/services': 'Services', '/staff/branch': 'Branch Settings', '/staff/statistics': 'Statistics',
+  '/staff/payments': 'Payments', '/staff/history': 'History'
+};
+
+function pageTitle(pathname) {
+  if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
+  if (/^\/(customer\/)?businesses\/[^/]+$/.test(pathname)) return 'Business Details';
+  if (pathname.startsWith('/customer/queue/')) return 'Live Queue Tracking';
+  if (pathname.startsWith('/display/')) return 'Queue Display';
+  return 'Page Not Found';
+}
+
+// Gives every route its own browser-tab title (also helps screen readers and bookmarks).
+function TitleManager() {
+  const { pathname } = useLocation();
+  useEffect(() => { document.title = `${pageTitle(pathname)} | QueLess`; }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
+      <TitleManager />
       <DemoBanner />
       <Routes>
         {/* Public Routes */}

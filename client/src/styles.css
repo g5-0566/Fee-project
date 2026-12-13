@@ -1228,7 +1228,7 @@ th { color: var(--muted); font-size: .82rem; text-transform: uppercase; }
   gap: 8px;
   font-size: 1.25rem;
   font-weight: 800;
-  color: #38bdf8;
+  color: #fbbf24;
   background: rgba(56, 189, 248, 0.1);
   padding: 6px 14px;
   border-radius: 8px;
@@ -1407,7 +1407,7 @@ th { color: var(--muted); font-size: .82rem; text-transform: uppercase; }
 .tv-row-token {
   font-size: 1.4rem;
   font-weight: 800;
-  color: #38bdf8;
+  color: #fbbf24;
   min-width: 60px;
 }
 .tv-row-info {
