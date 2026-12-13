@@ -46,6 +46,8 @@ export async function buildQueueSnapshot(entryId) {
       s.service_id,
       s.service_name,
       COALESCE(sp.calculated_average_minutes, s.default_duration_minutes) AS average_minutes,
+      pay.amount AS pay_amount, pay.method AS pay_method, pay.status AS pay_status,
+      pay.reference AS pay_reference, pay.paid_at AS pay_paid_at,
       (
         SELECT COUNT(*)
         FROM queue_entries ahead
@@ -54,6 +56,7 @@ export async function buildQueueSnapshot(entryId) {
           AND ahead.status IN ('Waiting','Approaching','Now Serving')
       ) AS people_ahead
      FROM queue_entries qe
+     LEFT JOIN payments pay ON pay.entry_id = qe.entry_id
      JOIN queues q ON q.queue_id = qe.queue_id
      JOIN businesses b ON b.business_id = q.business_id
      JOIN services s ON s.service_id = q.service_id
@@ -63,7 +66,10 @@ export async function buildQueueSnapshot(entryId) {
   );
 
   if (!rows.length) return null;
-  const item = rows[0];
+  const { pay_amount, pay_method, pay_status, pay_reference, pay_paid_at, ...item } = rows[0];
+  const payment = pay_reference
+    ? { amount: Number(pay_amount), method: pay_method, status: pay_status, reference: pay_reference, paid_at: pay_paid_at }
+    : null;
   const estimatedMinutes = Number(item.people_ahead) * Number(item.average_minutes);
   const recommendation = await getSmartQueueRecommendation(
     item.business_id,
@@ -73,6 +79,7 @@ export async function buildQueueSnapshot(entryId) {
   ).catch(() => null);
   return {
     ...item,
+    payment,
     average_minutes: Number(item.average_minutes),
     people_ahead: Number(item.people_ahead),
     estimated_minutes: Math.round(estimatedMinutes),

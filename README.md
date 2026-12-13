@@ -62,13 +62,13 @@ Staff:
 ## DBMS Concepts Demonstrated
 
 - Primary keys and foreign keys
-- Normalized tables for users, businesses, staff, services, queues, queue entries, appointments and notifications
+- Normalized tables for users, businesses, staff, services, queues, queue entries, appointments, payments and notifications
 - One-to-many relationships such as business to services, business to staff, queue to queue entries
 - Useful constraints and unique indexes
 - SQL joins through API queries and views
 - Aggregate functions and `GROUP BY` in staff statistics
 - Subqueries for people-ahead calculation
-- Transactions for appointment booking, live queue joining and staff call-next
+- Transactions for appointment booking, live queue joining (each saved together with its payment) and staff call-next
 - Trigger for recording actual service duration when an entry is completed
 
 ## Front-End Syllabus Demonstrations (Topics 43–72)
@@ -96,6 +96,14 @@ On a branch's details page, QueLess can suggest another open branch from the sam
 ### Live API and demo mode
 
 The frontend first sends requests to the Express API (`VITE_API_URL`, defaulting to `http://127.0.0.1:5000/api`). A network connection failure falls back to the in-browser mock database. The **Demo / Offline Mode** banner identifies that fallback and offers a reset action. HTTP error responses remain errors and are not silently replaced by mock data. History pages can be switched between pagination and a client-side infinite-scroll view; the current history endpoints return the full result set in one request, so the infinite-scroll example progressively reveals already-loaded rows rather than fetching server pages.
+
+### Demo payments
+
+Booking an appointment or joining a live queue opens a demo checkout (UPI, card or pay at counter). No real money moves. The server prices the booking from `services.fee` plus a Rs. 10 platform fee, then saves the queue entry and its row in the `payments` table in one transaction. Only a masked UPI id or the last four card digits are stored. Customers see a receipt on the queue page and staff see totals and a log on **Payments**.
+
+### Deploying on Vercel with MySQL
+
+See [docs/vercel-deployment.md](docs/vercel-deployment.md).
 
 ### GitHub Pages
 

@@ -47,3 +47,6 @@ INSERT INTO queue_entries (queue_id, walk_in_name, walk_in_phone, token_number, 
 INSERT INTO notifications (user_id, message, type) VALUES
 (1, 'Your token #26 is active at ABC Clinic.', 'Queue'),
 (2, 'Your token #27 was added to the live queue.', 'Queue');
+
+-- Demo fees: Rs. 10 per minute of default service time.
+UPDATE services SET fee = default_duration_minutes * 10;

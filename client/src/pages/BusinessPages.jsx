@@ -25,6 +25,8 @@ import { useDebounce } from '../hooks/useDebounce.js';
 import { useFormValidation } from '../hooks/useFormValidation.js';
 import { apiRequest } from '../services/api.js';
 import { today, shortTime, formatTime12h, isBusinessOpen } from '../utils/format.js';
+import PaymentModal from '../components/PaymentModal.jsx';
+import { PLATFORM_FEE, formatMoney, serviceFee } from '../utils/payments.js';
 import { getUserCoordinates, formatDistance, calculateDistance } from '../utils/geo.js';
 
 const businessTypes = ['', 'Clinic', 'Hospital', 'Restaurant', 'Government Office', 'Bank', 'Salon', 'Service Center', 'Other'];
@@ -51,6 +53,7 @@ export function BusinessSearch() {
   const [reloadKey, setReloadKey] = useState(0);
   const [userCoords, setUserCoords] = useState(null);
   const [navTarget, setNavTarget] = useState(null);
+  const [pending, setPending] = useState(null);
 
   // useDebounce — prevents API call on every keystroke (Syllabus Topics 67-72)
   const debouncedQuery = useDebounce(query, 400);
@@ -226,6 +229,7 @@ export function BusinessDetails() {
   const [reloadKey, setReloadKey] = useState(0);
   const [userCoords, setUserCoords] = useState(null);
   const [navTarget, setNavTarget] = useState(null);
+  const [pending, setPending] = useState(null);
   const { errors: bookingErrors, validate: validateBooking, clearField: clearBookingField } = useFormValidation({
     service_id: { required: true, label: 'Service' },
     appointment_date: { required: true, label: 'Appointment date', custom: (value) => value < today() ? 'Choose today or a future date.' : null },
@@ -283,33 +287,41 @@ export function BusinessDetails() {
     };
   }, [businessId, selectedService, userCoords]);
 
-  async function bookAppointment(serviceId = selectedService, targetBizId = businessId) {
+  function bookAppointment(serviceId = selectedService, targetBizId = businessId) {
     if (!validateBooking({ service_id: String(serviceId || ''), appointment_date: appointmentDate, appointment_time: appointmentTime })) return;
-    try {
-      const data = await apiRequest('/customer/appointments', {
-        method: 'POST',
-        body: {
-          business_id: Number(targetBizId),
-          service_id: Number(serviceId),
-          appointment_date: appointmentDate,
-          appointment_time: appointmentTime
-        }
-      });
-      navigate(`/customer/queue/${data.entry_id}`);
-    } catch (error) {
-      showToast(error.message + '. Please login as a customer before booking.', 'error');
-    }
+    setPending({ kind: 'appointment', serviceId, targetBizId });
   }
 
-  async function joinQueue(serviceId = selectedService, targetBizId = businessId) {
+  function joinQueue(serviceId = selectedService, targetBizId = businessId, service = null) {
+    if (!serviceId) { showToast('Please select a service first.', 'error'); return; }
+    setPending({ kind: 'queue', serviceId, targetBizId, service });
+  }
+
+  // Called by the payment dialog: the booking and its payment are saved together by the API.
+  async function submitBooking(payment) {
+    const { kind, serviceId, targetBizId } = pending;
     try {
-      const data = await apiRequest('/customer/queues/join', {
+      if (kind === 'appointment') {
+        return await apiRequest('/customer/appointments', {
+          method: 'POST',
+          body: {
+            business_id: Number(targetBizId),
+            service_id: Number(serviceId),
+            appointment_date: appointmentDate,
+            appointment_time: appointmentTime,
+            payment
+          }
+        });
+      }
+      return await apiRequest('/customer/queues/join', {
         method: 'POST',
-        body: { business_id: Number(targetBizId), service_id: Number(serviceId) }
+        body: { business_id: Number(targetBizId), service_id: Number(serviceId), payment }
       });
-      navigate(`/customer/queue/${data.entry_id}`);
     } catch (error) {
-      showToast(error.message + '. Please login as a customer before joining.', 'error');
+      if (error.status === 401 || error.status === 403) {
+        throw new Error('Please log in as a customer before booking.');
+      }
+      throw error;
     }
   }
 
@@ -331,7 +343,7 @@ export function BusinessDetails() {
           navigate(`${businessPath}/${alternativeId}`);
           return;
         }
-        joinQueue(matchingService.service_id, alternativeId);
+        joinQueue(matchingService.service_id, alternativeId, matchingService);
       })
       .catch((error) => showToast(error.message || 'Could not check this branch’s services.', 'error'));
   }
@@ -494,7 +506,7 @@ export function BusinessDetails() {
                       />
                       <div className="service-info-col">
                         <strong>{service.service_name}</strong>
-                        <small>Avg duration: ~{service.calculated_average_minutes || service.default_duration_minutes || 15} min &bull; {service.waiting_now || 0} currently waiting</small>
+                        <small>Avg duration: ~{service.calculated_average_minutes || service.default_duration_minutes || 15} min &bull; {service.waiting_now || 0} currently waiting &bull; Fee {formatMoney(serviceFee(service) + PLATFORM_FEE)}</small>
                       </div>
                     </label>
                     <div className="service-actions">
@@ -567,6 +579,20 @@ export function BusinessDetails() {
             </div>
           </aside>
         </div>
+
+        {(() => {
+          const paying = pending?.service || services.find((x) => String(x.service_id) === String(pending?.serviceId));
+          return (
+            <PaymentModal
+              isOpen={Boolean(pending)}
+              serviceName={paying?.service_name}
+              fee={serviceFee(paying)}
+              onSubmit={submitBooking}
+              onCancel={() => setPending(null)}
+              onComplete={(data) => { setPending(null); navigate(`/customer/queue/${data.entry_id}`); }}
+            />
+          );
+        })()}
 
         {/* In-App Mappls Navigation Modal */}
         {navTarget && (

@@ -190,12 +190,14 @@ router.get('/services', async (req, res, next) => {
 router.post('/services', async (req, res, next) => {
   try {
     const { service_name, default_duration_minutes } = req.body;
+    const fee = req.body.fee === undefined || req.body.fee === '' ? Number(default_duration_minutes) * 10 : Number(req.body.fee);
+    if (!Number.isFinite(fee) || fee < 0) return res.status(400).json({ message: 'Fee must be zero or more.' });
     const [result] = await pool.execute(
-      `INSERT INTO services (business_id, service_name, default_duration_minutes)
-       VALUES (?, ?, ?)`,
-      [req.auth.business_id, service_name, default_duration_minutes]
+      `INSERT INTO services (business_id, service_name, default_duration_minutes, fee)
+       VALUES (?, ?, ?, ?)`,
+      [req.auth.business_id, service_name, default_duration_minutes, fee]
     );
-    res.status(201).json({ service_id: result.insertId, service_name, default_duration_minutes });
+    res.status(201).json({ service_id: result.insertId, service_name, default_duration_minutes, fee });
   } catch (error) {
     next(error);
   }
@@ -204,15 +206,57 @@ router.post('/services', async (req, res, next) => {
 router.patch('/services/:serviceId', async (req, res, next) => {
   try {
     const { service_name, default_duration_minutes, is_active } = req.body;
+    const fee = req.body.fee === undefined || req.body.fee === '' ? null : Number(req.body.fee);
+    if (fee !== null && (!Number.isFinite(fee) || fee < 0)) return res.status(400).json({ message: 'Fee must be zero or more.' });
     await pool.execute(
       `UPDATE services
        SET service_name = COALESCE(?, service_name),
            default_duration_minutes = COALESCE(?, default_duration_minutes),
+           fee = COALESCE(?, fee),
            is_active = COALESCE(?, is_active)
        WHERE service_id = ? AND business_id = ?`,
-      [service_name, default_duration_minutes, is_active, req.params.serviceId, req.auth.business_id]
+      [service_name ?? null, default_duration_minutes ?? null, fee, is_active ?? null, req.params.serviceId, req.auth.business_id]
     );
     res.json({ message: 'Service updated.' });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/payments', async (req, res, next) => {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT p.payment_id, p.amount, p.method, p.status, p.reference, p.paid_at,
+              qe.token_number, s.service_name, u.name AS customer_name
+       FROM payments p
+       JOIN queue_entries qe ON qe.entry_id = p.entry_id
+       JOIN queues q ON q.queue_id = qe.queue_id
+       JOIN services s ON s.service_id = q.service_id
+       JOIN users u ON u.user_id = p.user_id
+       WHERE q.business_id = ?
+       ORDER BY p.paid_at DESC
+       LIMIT 200`,
+      [req.auth.business_id]
+    );
+    const [totals] = await pool.execute(
+      `SELECT
+         COALESCE(SUM(CASE WHEN p.status = 'Paid' THEN p.amount END), 0) AS collected,
+         COALESCE(SUM(CASE WHEN p.status = 'Pay at counter' THEN p.amount END), 0) AS due_at_counter,
+         COUNT(*) AS payment_count
+       FROM payments p
+       JOIN queue_entries qe ON qe.entry_id = p.entry_id
+       JOIN queues q ON q.queue_id = qe.queue_id
+       WHERE q.business_id = ?`,
+      [req.auth.business_id]
+    );
+    res.json({
+      totals: {
+        collected: Number(totals[0].collected),
+        due_at_counter: Number(totals[0].due_at_counter),
+        payment_count: Number(totals[0].payment_count)
+      },
+      payments: rows.map((r) => ({ ...r, amount: Number(r.amount) }))
+    });
   } catch (error) {
     next(error);
   }
