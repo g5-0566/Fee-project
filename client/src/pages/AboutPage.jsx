@@ -1,6 +1,5 @@
 /**
- * AboutPage — Project showcase / tech stack page.
- * Demonstrates: Multi-page SPA design, Navigation layout (Syllabus Topics 43-48)
+ * AboutPage — what QueLess is, how it helps, and what it is built with.
  * Route: /about
  */
 import { Link } from 'react-router-dom';
@@ -9,41 +8,28 @@ import PublicNav from '../components/PublicNav.jsx';
 import Logo from '../components/Logo.jsx';
 
 const techStack = [
-  { icon: <Code2 size={20} />, name: 'React 19', detail: 'UI library — hooks, context, functional components' },
-  { icon: <GitBranch size={20} />, name: 'React Router v7', detail: 'Multi-page SPA routing with protected routes' },
-  { icon: <Layers size={20} />, name: 'Zustand', detail: 'Lightweight state management (replaces Redux boilerplate)' },
-  { icon: <Zap size={20} />, name: 'Vite', detail: 'Lightning-fast dev server and production build tool' },
-  { icon: <Database size={20} />, name: 'localStorage Mock DB', detail: 'In-browser REST API engine — works without a backend' },
-  { icon: <Palette size={20} />, name: 'CSS Custom Properties', detail: 'Full dark/light theme system via CSS variables' },
-  { icon: <Smartphone size={20} />, name: 'Recharts', detail: 'React-native chart library for analytics visualization' },
+  { icon: <Code2 size={20} />, name: 'React 19', detail: 'Fast, interactive screens for customers and staff' },
+  { icon: <GitBranch size={20} />, name: 'React Router v7', detail: 'Smooth page navigation with separate customer and staff areas' },
+  { icon: <Layers size={20} />, name: 'Zustand', detail: 'Keeps the staff dashboard in sync as queues change' },
+  { icon: <Zap size={20} />, name: 'Vite', detail: 'Quick loading and optimised production builds' },
+  { icon: <Database size={20} />, name: 'MySQL Database', detail: 'Stores users, queues, appointments and payments (demo mode runs on sample data)' },
+  { icon: <Palette size={20} />, name: 'CSS Custom Properties', detail: 'Clean light and dark themes' },
+  { icon: <Smartphone size={20} />, name: 'Recharts', detail: 'Charts for queue statistics and waiting times' },
 ];
 
 const features = [
-  'Live queue tracking with 5-second polling',
-  'Same-service branch recommendations compare estimated queue and travel time',
-  'QR code digital token passes',
-  'In-browser mock database with 1000+ lines of realistic seed data',
-  'Dark/light theme with localStorage persistence',
-  'CSV export for queue analytics and history logs',
-  'Toast notification system (global Context)',
-  'Zustand store for staff dashboard state management',
-  'Reusable form components with validation hooks',
-  'Paginated tables with search, filter, and sort',
-  'Debounced search inputs',
-  'Retryable data loading with request cancellation',
-  'Paginated history tables with search, filter and sort',
-  'Skeleton loading states',
-  'Mobile-responsive sidebar with hamburger toggle',
-  'Protected routes with role-based access control',
-  'Audio token announcements for staff counter',
-];
-
-const syllabusCoverage = [
-  { topics: '43–48', name: 'Navigation & Multi-page SPA', evidence: 'React Router v7, 15+ routes, protected routes, nested layouts, breadcrumbs, 404 page' },
-  { topics: '49–54', name: 'Context API & State Architecture', evidence: 'AuthContext, ThemeContext, ToastContext, QueueContext, Zustand staffStore, global vs local state' },
-  { topics: '55–60', name: 'Form Handling & Validation', evidence: 'Shared useFormValidation rules for authentication, appointments, staff branch settings and walk-ins; reusable FormField supports inputs, selects and text areas' },
-  { topics: '61–66', name: 'Modal, Tabs, Toast, Search/Filter/Sort', evidence: 'Modal replaces confirm(), Tabs on dashboards, global Toast system, useTableControls hook' },
-  { topics: '67–72', name: 'REST APIs, Pagination, Debounce, CRUD', evidence: 'fetch-based REST client with visible mock mode, retry and abort handling; paginated history, debounced search; queue, service and branch create/read/update/cancel flows' },
+  'Join a queue remotely and track your token live',
+  'Smart suggestions for a shorter queue at a nearby branch of the same service',
+  'QR code digital token pass',
+  'Book appointments and pay online (UPI, card or at the counter)',
+  'Notifications when your turn is near',
+  'Staff dashboard to call the next token, skip, complete and add walk-ins',
+  'Queue statistics and CSV export of history',
+  'Search, filter and sort your queue history',
+  'Audio token announcements at the counter',
+  'Light and dark themes',
+  'Works on phones, tablets and desktops',
+  'Separate, secure access for customers and staff',
 ];
 
 export default function AboutPage() {
@@ -63,36 +49,20 @@ export default function AboutPage() {
             <h1 className="about-title">QueLess</h1>
             <p className="about-subtitle">Digital Queue Management System</p>
             <div className="about-meta-chips">
-              <span className="about-chip">25CSE0203 — Front End Engineering-II</span>
-              <span className="about-chip">Chitkara University</span>
-              <span className="about-chip">React 19 + Vite</span>
+              <span className="about-chip">Skip the line</span>
+              <span className="about-chip">Live queue tracking</span>
+              <span className="about-chip">Clinics, banks &amp; salons</span>
             </div>
           </div>
         </div>
 
         <p className="about-desc">
-          QueLess is a full-stack-style digital queue management SaaS platform built entirely in React.
-          Customers can join queues remotely, track live token progress, and book appointments.
-          Staff manage queues in real time from a command-center dashboard. The app ships with a
-          sophisticated in-browser mock database that simulates a MySQL-backed REST API —
-          making it fully interactive without a live backend.
+          QueLess is a digital queue management platform that lets people stop standing in line.
+          Customers join a queue from their phone, watch their token move in real time, book
+          appointments and pay for the service online. Businesses such as clinics, banks and
+          salons manage every counter from one dashboard, call the next token, add walk-ins and
+          see how their queues are performing.
         </p>
-
-        {/* Syllabus Coverage */}
-        <section className="about-section">
-          <h2>📚 Syllabus Coverage</h2>
-          <div className="syllabus-grid">
-            {syllabusCoverage.map((item) => (
-              <div className="syllabus-card" key={item.topics}>
-                <div className="syllabus-card-header">
-                  <span className="syllabus-topics-badge">Topics {item.topics}</span>
-                  <strong>{item.name}</strong>
-                </div>
-                <p>{item.evidence}</p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {/* Tech Stack */}
         <section className="about-section">
