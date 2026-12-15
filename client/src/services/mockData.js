@@ -731,7 +731,9 @@ export async function handleMockRequest(path, options = {}) {
   }
 
   if (pathname === '/customer/dashboard') {
+    const uid = db.customer.user_id;
     const active = db.queueEntries
+      .filter((qe) => qe.customer_id === uid)
       .filter((qe) => ['Waiting', 'Approaching', 'Now Serving', 'waiting', 'approaching', 'now-serving'].includes(qe.status))
       .map((qe) => {
         const metrics = calculateWaitMetrics(qe, db);
@@ -740,9 +742,9 @@ export async function handleMockRequest(path, options = {}) {
 
     return {
       activeQueues: active,
-      appointments: db.appointments,
-      queueHistory: db.history.slice(0, 10),
-      notifications: db.notifications
+      appointments: db.appointments.filter((a) => a.user_id === uid),
+      queueHistory: db.history.filter((h) => h.customer_id === uid).slice(0, 10),
+      notifications: db.notifications.filter((n) => n.user_id === uid)
     };
   }
 
@@ -845,15 +847,15 @@ export async function handleMockRequest(path, options = {}) {
   }
 
   if (pathname === '/customer/appointments/history' || pathname === '/customer/appointments') {
-    return db.appointments;
+    return db.appointments.filter((a) => a.user_id === db.customer.user_id);
   }
 
   if (pathname === '/customer/queues/history' || pathname === '/customer/queues') {
-    return db.history;
+    return db.history.filter((h) => h.customer_id === db.customer.user_id);
   }
 
   if (pathname === '/customer/notifications') {
-    return db.notifications;
+    return db.notifications.filter((n) => n.user_id === db.customer.user_id);
   }
 
   // --- STAFF ---
